@@ -1,1 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documentary Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101319;color:#f1f3f5;font-family:Arial,sans-serif}
+header{padding:22px 18px;border-bottom:1px solid #30343d;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:18px;font-weight:bold;letter-spacing:1px}
+.logo span{color:#e5a64b}
+main{max-width:850px;margin:auto;padding:24px 18px}
+h1{font-size:27px;margin-bottom:8px}
+.muted{color:#9ba3b0;font-size:14px;line-height:1.6}
+.panel{background:#191e27;border:1px solid #303744;border-radius:13px;padding:19px;margin-top:22px}
+label{display:block;font-size:13px;color:#c4cbd5;margin:16px 0 8px}
+input,select,textarea{width:100%;padding:13px;background:#10151d;color:white;border:1px solid #394252;border-radius:8px;font-size:15px}
+textarea{min-height:95px;resize:vertical}
+button{border:0;border-radius:8px;padding:13px 17px;font-size:14px;font-weight:bold;cursor:pointer}
+.primary{background:#e5a64b;color:#171717;width:100%;margin-top:20px}
+.secondary{background:#293241;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.project{background:#191e27;border:1px solid #303744;border-radius:10px;padding:15px;margin-top:12px}
+.project strong{display:block;margin-bottom:7px}
+.tag{font-size:11px;color:#e5a64b}
+footer{text-align:center;color:#78818e;font-size:12px;padding:35px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">DOCUMENTARY <span>STUDIO</span></div>
+ <div style="font-size:12px;color:#aab2bf">VERSION 0.1</div>
+</header>
+<main>
+ <h1>Studio Dokumenter</h1>
+ <p class="muted">Satu topik. Satu dokumenter utuh. Biarkan AI membantu proses produksinya.</p>
 
+ <section class="panel">
+  <h3>＋ Buat proyek baru</h3>
+  <form id="projectForm">
+   <label>Topik dokumenter</label>
+   <textarea id="topic" placeholder="Contoh: Misteri hilangnya Amelia Earhart..." required></textarea>
+
+   <div class="grid">
+    <div>
+     <label>Kategori</label>
+     <select id="category">
+      <option>Sejarah</option>
+      <option>Misteri</option>
+      <option>Kriminal</option>
+      <option>Biografi</option>
+      <option>Peristiwa Dunia</option>
+     </select>
+    </div>
+    <div>
+     <label>Durasi target</label>
+     <select id="duration">
+      <option value="10">10 menit</option>
+      <option value="15" selected>15 menit</option>
+      <option value="20">20 menit</option>
+     </select>
+    </div>
+   </div>
+
+   <label>Gaya dokumenter</label>
+   <select id="style">
+    <option>Cinematic Investigation</option>
+    <option>Historical Documentary</option>
+    <option>Dark Mystery</option>
+    <option>Biography Documentary</option>
+   </select>
+
+   <button class="primary" type="submit">＋ BUAT PROYEK</button>
+  </form>
+ </section>
+
+ <section style="margin-top:30px">
+  <h3>Proyek saya</h3>
+  <p class="muted" id="count">Belum ada proyek.</p>
+  <div id="projects"></div>
+ </section>
+
+ <section class="panel">
+  <h3>Mesin produksi</h3>
+  <p class="muted">Status: Prototype awal. Mesin AI, pencarian footage, voice-over, dan rendering akan dihubungkan pada tahap berikutnya.</p>
+  <div class="tag">● DASHBOARD AKTIF</div>
+ </section>
+</main>
+<footer>DOCUMENTARY STUDIO · AI VIDEO PRODUCTION</footer>
+
+<script>
+const form=document.getElementById('projectForm');
+const projects=document.getElementById('projects');
+const count=document.getElementById('count');
+
+let data=[];
+try{data=JSON.parse(localStorage.getItem('docProjects')||'[]')}catch(e){data=[]}
+
+function render(){
+ projects.innerHTML='';
+ count.textContent=data.length+' proyek tersimpan';
+ data.forEach((p,i)=>{
+  const el=document.createElement('div');
+  el.className='project';
+  const title=document.createElement('strong');
+  title.textContent=p.topic;
+  const info=document.createElement('p');
+  info.className='muted';
+  info.textContent=p.category+' · '+p.duration+' menit · '+p.style;
+  const tag=document.createElement('span');
+  tag.className='tag';
+  tag.textContent='PROYEK DIBUAT';
+  const del=document.createElement('button');
+  del.className='secondary';
+  del.textContent='Hapus proyek';
+  del.style.marginTop='12px';
+  del.onclick=()=>{
+   data.splice(i,1);
+   localStorage.setItem('docProjects',JSON.stringify(data));
+   render();
+  };
+  el.append(title,info,tag,document.createElement('br'),del);
+  projects.appendChild(el);
+ });
+}
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ data.unshift({
+  topic:document.getElementById('topic').value.trim(),
+  category:document.getElementById('category').value,
+  duration:document.getElementById('duration').value,
+  style:document.getElementById('style').value
+ });
+ localStorage.setItem('docProjects',JSON.stringify(data));
+ form.reset();
+ render();
+ alert('Proyek berhasil dibuat!');
+});
+render();
+</script>
+</body>
+</html>
