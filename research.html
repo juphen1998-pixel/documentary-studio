@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Researcher | Documentary Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e8edf8;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:750px;margin:auto}
+a{color:#8daaff;text-decoration:none}
+header{margin:25px 0}
+h1{font-size:27px;margin-bottom:8px}
+p{color:#9ba8c0;line-height:1.6}
+.card{background:#151e32;border:1px solid #293651;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;margin:14px 0 8px;font-size:14px}
+input,select,textarea{width:100%;padding:13px;border-radius:9px;border:1px solid #34435f;background:#0d1527;color:white;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#5578e8;color:white;font-size:15px;font-weight:bold;margin-top:16px}
+button:active{opacity:.8}
+.result{white-space:pre-wrap;line-height:1.7;color:#d5def1;font-size:14px}
+.small{font-size:12px;color:#7889a8}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="index.html">← Kembali ke Dashboard</a>
+
+<header>
+<div class="small">DOCUMENTARY STUDIO / RESEARCH</div>
+<h1>AI Researcher</h1>
+<p>Ruang kerja untuk mengumpulkan dan menyusun bahan riset dokumenter.</p>
+</header>
+
+<div class="card">
+<h3>Informasi Penelitian</h3>
+
+<label>Topik dokumenter</label>
+<input id="topic" placeholder="Masukkan topik penelitian">
+
+<label>Fokus penelitian</label>
+<select id="focus">
+<option>Sejarah dan kronologi</option>
+<option>Fakta dan bukti</option>
+<option>Teori dan kontroversi</option>
+<option>Semua aspek</option>
+</select>
+
+<label>Pertanyaan khusus (opsional)</label>
+<textarea id="question" placeholder="Apa yang ingin diketahui dari topik ini?"></textarea>
+
+<button onclick="generate()">Buat Kerangka Riset</button>
+</div>
+
+<div class="card">
+<h3>Hasil Kerangka Riset</h3>
+<div id="result" class="result">Hasil penelitian akan muncul di sini.</div>
+<button onclick="copyResult()">Salin Hasil Riset</button>
+</div>
+
+<p class="small">Prototype v1.0 — Kerangka riset awal, bukan hasil verifikasi fakta otomatis.</p>
+</div>
+
+<script>
+function generate(){
+const topic=document.getElementById('topic').value.trim();
+const focus=document.getElementById('focus').value;
+const question=document.getElementById('question').value.trim();
+
+if(!topic){alert('Masukkan topik terlebih dahulu.');return;}
+
+const output=`KERANGKA RISET DOKUMENTER
+
+TOPIK:
+${topic}
+
+FOKUS:
+${focus}
+
+1. LATAR BELAKANG
+Telusuri asal-usul, lokasi, waktu, dan pihak yang berkaitan dengan peristiwa ini.
+
+2. KRONOLOGI
+Susun kejadian berdasarkan urutan waktu. Cantumkan tanggal dan sumber untuk setiap peristiwa penting.
+
+3. FAKTA DAN BUKTI
+Identifikasi dokumen resmi, kesaksian, foto, laporan investigasi, dan bukti fisik yang tersedia.
+
+4. TEORI DAN PENDAPAT
+Pisahkan teori yang pernah diajukan dari fakta yang sudah terverifikasi. Jelaskan bukti pendukung dan kelemahannya.
+
+5. HAL YANG BELUM TERJAWAB
+Catat pertanyaan yang masih menjadi perdebatan atau belum memiliki bukti kuat.
+
+6. SUMBER REFERENSI
+Kumpulkan sumber primer, arsip, laporan resmi, buku, dan penelitian akademis. Catat tautan dan tanggal publikasinya.
+
+PERTANYAAN KHUSUS:
+${question || 'Belum ditentukan.'}
+
+CATATAN:
+Kerangka ini merupakan panduan penelitian. Semua informasi harus ditelusuri dan diverifikasi sebelum digunakan dalam dokumenter.`;
+
+document.getElementById('result').textContent=output;
+}
+
+function copyResult(){
+const text=document.getElementById('result').textContent;
+if(!text || text.includes('akan muncul')){
+alert('Buat kerangka riset terlebih dahulu.');
+return;
+}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(()=>alert('Hasil berhasil disalin!')).catch(()=>alert('Gagal menyalin. Silakan salin manual.'));
+}else{
+alert('Fitur salin tidak didukung browser ini. Silakan salin manual.');
+}
+}
+</script>
+</body>
+</html>
