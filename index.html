@@ -1,144 +1,442 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documentary Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101319;color:#f1f3f5;font-family:Arial,sans-serif}
-header{padding:22px 18px;border-bottom:1px solid #30343d;display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:18px;font-weight:bold;letter-spacing:1px}
-.logo span{color:#e5a64b}
-main{max-width:850px;margin:auto;padding:24px 18px}
-h1{font-size:27px;margin-bottom:8px}
-.muted{color:#9ba3b0;font-size:14px;line-height:1.6}
-.panel{background:#191e27;border:1px solid #303744;border-radius:13px;padding:19px;margin-top:22px}
-label{display:block;font-size:13px;color:#c4cbd5;margin:16px 0 8px}
-input,select,textarea{width:100%;padding:13px;background:#10151d;color:white;border:1px solid #394252;border-radius:8px;font-size:15px}
-textarea{min-height:95px;resize:vertical}
-button{border:0;border-radius:8px;padding:13px 17px;font-size:14px;font-weight:bold;cursor:pointer}
-.primary{background:#e5a64b;color:#171717;width:100%;margin-top:20px}
-.secondary{background:#293241;color:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.project{background:#191e27;border:1px solid #303744;border-radius:10px;padding:15px;margin-top:12px}
-.project strong{display:block;margin-bottom:7px}
-.tag{font-size:11px;color:#e5a64b}
-footer{text-align:center;color:#78818e;font-size:12px;padding:35px}
-@media(max-width:480px){.grid{grid-template-columns:1fr}h1{font-size:24px}}
+body{margin:0;background:#0b1020;color:#e8edf8;font-family:Arial,sans-serif}
+header{padding:20px;background:#111a2d;border-bottom:1px solid #293651}
+h1{margin:0;font-size:23px}
+h2{font-size:20px}
+h3{font-size:16px}
+p{color:#9ba8c0;line-height:1.6}
+small{color:#8291aa}
+main{max-width:900px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#111a2d;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;width:auto;margin:0;padding:11px 14px}
+button{background:#5578e8;color:white;border:0;border-radius:9px;padding:13px;font-weight:bold;cursor:pointer}
+button.secondary{background:#26334c}
+button.danger{background:#a83c4a}
+button:active{opacity:.8}
+.card{background:#151e32;border:1px solid #293651;border-radius:13px;padding:17px;margin:14px 0}
+input,select,textarea{width:100%;background:#0d1527;color:white;border:1px solid #34435f;border-radius:8px;padding:12px;font-size:15px;margin:7px 0 14px}
+textarea{min-height:160px;resize:vertical;line-height:1.5}
+label{font-size:13px;color:#b8c5da}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row button{flex:1}
+.module{display:none}
+.module.active{display:block}
+.project{padding:13px;background:#202c43;border-radius:9px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.project button{width:auto}
+.tag{font-size:11px;color:#9fb6ff}
+.status{color:#75d6a0;font-size:13px}
+.item{padding:12px;border:1px solid #34435f;border-radius:9px;margin:9px 0;line-height:1.5}
+.check{display:flex;gap:10px;align-items:center;margin:12px 0}
+.check input{width:auto;margin:0}
+#notice{color:#75d6a0;font-size:13px}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">DOCUMENTARY <span>STUDIO</span></div>
- <div style="font-size:12px;color:#aab2bf">VERSION 0.1</div>
+ <small>YOUR DOCUMENTARY PRODUCTION WORKSPACE</small>
+ <h1>🎬 Documentary Studio</h1>
+ <p style="margin-bottom:0">Satu ruang kerja untuk seluruh proses produksi dokumenter.</p>
 </header>
+
+<nav>
+ <button onclick="show('dashboard')">Dashboard</button>
+ <button onclick="show('research')">Research</button>
+ <button onclick="show('script')">Scriptwriter</button>
+ <button onclick="show('scenes')">Scene Planner</button>
+ <button onclick="show('visuals')">Visuals</button>
+ <button onclick="show('editing')">Editing</button>
+ <button onclick="show('qc')">QC</button>
+ <button onclick="show('export')">Export</button>
+</nav>
+
 <main>
- <h1>Studio Dokumenter</h1>
- <p class="muted">Satu topik. Satu dokumenter utuh. Biarkan AI membantu proses produksinya.</p>
+<div id="notice"></div>
 
- <section class="panel">
-  <h3>＋ Buat proyek baru</h3>
-  <form id="projectForm">
-   <label>Topik dokumenter</label>
-   <textarea id="topic" placeholder="Contoh: Misteri hilangnya Amelia Earhart..." required></textarea>
+<section id="dashboard" class="module active">
+ <h2>Dashboard Proyek</h2>
+ <div class="card">
+  <h3>Buat proyek baru</h3>
+  <label>Judul dokumenter</label>
+  <input id="newTitle" placeholder="Contoh: Misteri Dyatlov Pass">
+  <label>Kategori</label>
+  <select id="newCategory">
+   <option>Sejarah</option><option>Misteri</option>
+   <option>Kriminal</option><option>Biografi</option>
+   <option>Peristiwa Dunia</option>
+  </select>
+  <label>Target durasi</label>
+  <select id="newDuration">
+   <option>10 menit</option><option selected>15 menit</option>
+   <option>20 menit</option>
+  </select>
+  <label>Gaya dokumenter</label>
+  <select id="newStyle">
+   <option>Investigatif sinematik</option>
+   <option>Sejarah naratif</option>
+   <option>Misteri dan suspense</option>
+   <option>Biografi inspiratif</option>
+  </select>
+  <button onclick="createProject()">+ Buat Proyek</button>
+ </div>
 
-   <div class="grid">
-    <div>
-     <label>Kategori</label>
-     <select id="category">
-      <option>Sejarah</option>
-      <option>Misteri</option>
-      <option>Kriminal</option>
-      <option>Biografi</option>
-      <option>Peristiwa Dunia</option>
-     </select>
-    </div>
-    <div>
-     <label>Durasi target</label>
-     <select id="duration">
-      <option value="10">10 menit</option>
-      <option value="15" selected>15 menit</option>
-      <option value="20">20 menit</option>
-     </select>
-    </div>
-   </div>
+ <div class="card">
+  <h3>Daftar proyek</h3>
+  <div id="projectList"></div>
+ </div>
+ <div class="card">
+  <h3>Alur produksi</h3>
+  <p>Research → Scriptwriter → Scene Planner → Visual Research → Voice & Editing → Quality Control → Export.</p>
+  <small>Setiap modul menyimpan pekerjaannya ke proyek yang sedang dipilih.</small>
+ </div>
+</section>
 
-   <label>Gaya dokumenter</label>
-   <select id="style">
-    <option>Cinematic Investigation</option>
-    <option>Historical Documentary</option>
-    <option>Dark Mystery</option>
-    <option>Biography Documentary</option>
-   </select>
+<section id="research" class="module">
+ <h2>01. AI Researcher</h2>
+ <div class="card">
+  <p>Gunakan prompt untuk meminta ChatGPT melakukan penelitian. Setelah itu, tempel laporan lengkap di bawah.</p>
+  <button onclick="copyPrompt('research')">Salin Prompt Riset</button>
+  <label>Laporan penelitian</label>
+  <textarea id="researchText" placeholder="Tempel laporan riset, kronologi, fakta, teori, dan sumber di sini..."></textarea>
+  <label>Catatan tambahan</label>
+  <textarea id="researchNotes" placeholder="Catatan atau hal yang masih perlu diverifikasi..."></textarea>
+  <button onclick="saveField('researchText','research')">Simpan Laporan Riset</button>
+ </div>
+</section>
 
-   <button class="primary" type="submit">＋ BUAT PROYEK</button>
-  </form>
- </section>
+<section id="script" class="module">
+ <h2>02. AI Scriptwriter</h2>
+ <div class="card">
+  <p>Ubah hasil penelitian menjadi naskah dokumenter dengan bantuan ChatGPT.</p>
+  <button onclick="copyPrompt('script')">Salin Prompt Penulisan Naskah</button>
+  <label>Naskah dokumenter</label>
+  <textarea id="scriptText" style="min-height:300px" placeholder="Tempel naskah dokumenter lengkap di sini..."></textarea>
+  <label>Catatan narasi</label>
+  <textarea id="scriptNotes" placeholder="Gaya bahasa, emosi, tempo, dan arahan narator..."></textarea>
+  <button onclick="saveField('scriptText','script')">Simpan Naskah</button>
+ </div>
+</section>
 
- <section style="margin-top:30px">
-  <h3>Proyek saya</h3>
-  <p class="muted" id="count">Belum ada proyek.</p>
-  <div id="projects"></div>
- </section>
+<section id="scenes" class="module">
+ <h2>03. Scene Planner</h2>
+ <div class="card">
+  <p>Pecah naskah menjadi bagian-bagian adegan. Untuk hasil terbaik, pisahkan paragraf naskah sesuai pergantian adegan.</p>
+  <button onclick="makeScenes()">Buat Adegan dari Naskah</button>
+  <div id="sceneList"></div>
+  <button class="secondary" onclick="saveScenes()">Simpan Rencana Adegan</button>
+ </div>
+</section>
 
- <section class="panel">
-  <h3>Mesin produksi</h3>
-  <p class="muted">Status: Prototype awal. Mesin AI, pencarian footage, voice-over, dan rendering akan dihubungkan pada tahap berikutnya.</p>
-  <div class="tag">● DASHBOARD AKTIF</div>
- </section>
+<section id="visuals" class="module">
+ <h2>04. Visual Researcher</h2>
+ <div class="card">
+  <p>Catat kebutuhan footage, foto, peta, ilustrasi, dan tautan sumber visual untuk setiap adegan.</p>
+  <label>Daftar kebutuhan visual dan tautannya</label>
+  <textarea id="visualText" placeholder="Adegan 1: Foto lokasi pegunungan - tautan sumber&#10;Adegan 2: Peta perjalanan ekspedisi - tautan sumber&#10;Adegan 3: Foto arsip para pendaki - tautan sumber"></textarea>
+  <button onclick="saveField('visualText','visuals')">Simpan Kebutuhan Visual</button>
+ </div>
+</section>
+
+<section id="editing" class="module">
+ <h2>05. Voice & Editing</h2>
+ <div class="card">
+  <p>Atur kebutuhan audio dan editing proyek.</p>
+  <label>Narasi / voice-over</label>
+  <textarea id="voiceText" placeholder="Tempel naskah final untuk voice-over atau catatan pengisi suara..."></textarea>
+  <label>Musik dan efek suara</label>
+  <textarea id="musicText" placeholder="Musik pembuka, ambience, efek suara, musik penutup..."></textarea>
+  <label>Subtitle dan arahan editing</label>
+  <textarea id="editText" placeholder="Arahan subtitle, transisi, durasi adegan, dan editing..."></textarea>
+  <button onclick="saveEditing()">Simpan Pengaturan Editing</button>
+ </div>
+</section>
+
+<section id="qc" class="module">
+ <h2>06. Quality Control</h2>
+ <div class="card">
+  <p>Periksa semua bagian sebelum proyek dinyatakan siap diproduksi.</p>
+  <div id="qcList"></div>
+  <button onclick="saveQC()">Simpan Pemeriksaan</button>
+ </div>
+</section>
+
+<section id="export" class="module">
+ <h2>07. Export Proyek</h2>
+ <div class="card">
+  <p>Unduh seluruh data proyek untuk arsip, pemindahan, atau proses produksi berikutnya.</p>
+  <button onclick="exportJSON()">Unduh Data Proyek (JSON)</button>
+  <button class="secondary" onclick="exportText()">Unduh Laporan Proyek (TXT)</button>
+  <p><small>File JSON dapat digunakan sebagai cadangan data proyek. File TXT berisi materi yang sudah dimasukkan ke modul.</small></p>
+ </div>
+</section>
 </main>
-<footer>DOCUMENTARY STUDIO · AI VIDEO PRODUCTION</footer>
 
 <script>
-const form=document.getElementById('projectForm');
-const projects=document.getElementById('projects');
-const count=document.getElementById('count');
+const KEY='docProjects';
+let projects=JSON.parse(localStorage.getItem(KEY)||'[]');
+let currentId=null;
 
-let data=[];
-try{data=JSON.parse(localStorage.getItem('docProjects')||'[]')}catch(e){data=[]}
+projects=projects.map(p=>({
+ ...p,
+ id:p.id||String(Date.now()+Math.random()),
+ title:p.title||p.topic||'Proyek tanpa judul',
+ category:p.category||'Misteri',
+ duration:p.duration||'15 menit',
+ style:p.style||'Investigatif sinematik',
+ research:p.research||'',
+ researchNotes:p.researchNotes||'',
+ script:p.script||'',
+ scriptNotes:p.scriptNotes||'',
+ scenes:p.scenes||[],
+ visuals:p.visuals||'',
+ voice:p.voice||'',
+ music:p.music||'',
+ editing:p.editing||'',
+ qc:p.qc||[]
+}));
+localStorage.setItem(KEY,JSON.stringify(projects));
 
-function render(){
- projects.innerHTML='';
- count.textContent=data.length+' proyek tersimpan';
- data.forEach((p,i)=>{
-  const el=document.createElement('div');
-  el.className='project';
-  const title=document.createElement('strong');
-  title.textContent=p.topic;
-  const info=document.createElement('p');
-  info.className='muted';
-  info.textContent=p.category+' · '+p.duration+' menit · '+p.style;
-  const tag=document.createElement('span');
-  tag.className='tag';
-  tag.textContent='PROYEK DIBUAT';
-  const del=document.createElement('button');
-  del.className='secondary';
-  del.textContent='Hapus proyek';
-  del.style.marginTop='12px';
-  del.onclick=()=>{
-   data.splice(i,1);
-   localStorage.setItem('docProjects',JSON.stringify(data));
-   render();
-  };
-  el.append(title,info,tag,document.createElement('br'),del);
-  projects.appendChild(el);
+function current(){
+ return projects.find(p=>p.id===currentId);
+}
+function persist(){
+ localStorage.setItem(KEY,JSON.stringify(projects));
+}
+function notify(message){
+ const n=document.getElementById('notice');
+ n.textContent=message;
+ setTimeout(()=>n.textContent='',2800);
+}
+function show(id){
+ document.querySelectorAll('.module').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ if(id!=='dashboard'&&!current()){
+  alert('Pilih atau buat proyek terlebih dahulu.');
+  show('dashboard');return;
+ }
+ if(id!=='dashboard')loadModule();
+}
+function createProject(){
+ const title=document.getElementById('newTitle').value.trim();
+ if(!title){alert('Masukkan judul proyek.');return;}
+ const p={
+  id:String(Date.now()),title,
+  category:document.getElementById('newCategory').value,
+  duration:document.getElementById('newDuration').value,
+  style:document.getElementById('newStyle').value,
+  research:'',researchNotes:'',script:'',scriptNotes:'',
+  scenes:[],visuals:'',voice:'',music:'',editing:'',qc:[]
+ };
+ projects.unshift(p);currentId=p.id;persist();
+ document.getElementById('newTitle').value='';
+ renderProjects();notify('Proyek berhasil dibuat.');
+}
+function renderProjects(){
+ const el=document.getElementById('projectList');
+ if(!projects.length){el.innerHTML='<p>Belum ada proyek. Buat proyek pertama kamu.</p>';return;}
+ el.innerHTML='';
+ projects.forEach(p=>{
+  const div=document.createElement('div');div.className='project';
+  const info=document.createElement('div');
+  info.innerHTML='<strong></strong><br><small></small>';
+  info.querySelector('strong').textContent=p.title;
+  info.querySelector('small').textContent=p.category+' • '+p.duration;
+  const actions=document.createElement('div');actions.className='row';
+  const open=document.createElement('button');open.textContent='Buka';
+  open.onclick=()=>{currentId=p.id;notify('Proyek aktif: '+p.title);show('research');};
+  const del=document.createElement('button');del.textContent='×';del.className='danger';
+  del.onclick=()=>deleteProject(p.id);
+  actions.append(open,del);div.append(info,actions);el.append(div);
  });
 }
-form.addEventListener('submit',e=>{
- e.preventDefault();
- data.unshift({
-  topic:document.getElementById('topic').value.trim(),
-  category:document.getElementById('category').value,
-  duration:document.getElementById('duration').value,
-  style:document.getElementById('style').value
+function deleteProject(id){
+ if(!confirm('Hapus proyek ini beserta seluruh datanya?'))return;
+ projects=projects.filter(p=>p.id!==id);
+ if(currentId===id)currentId=null;
+ persist();renderProjects();notify('Proyek dihapus.');
+}
+function loadModule(){
+ const p=current();
+ if(!p)return;
+ document.getElementById('researchText').value=p.research;
+ document.getElementById('researchNotes').value=p.researchNotes;
+ document.getElementById('scriptText').value=p.script;
+ document.getElementById('scriptNotes').value=p.scriptNotes;
+ document.getElementById('visualText').value=p.visuals;
+ document.getElementById('voiceText').value=p.voice;
+ document.getElementById('musicText').value=p.music;
+ document.getElementById('editText').value=p.editing;
+ renderScenes();renderQC();
+}
+function saveField(element,field){
+ const p=current();if(!p)return;
+ if(field==='research'){
+  p.research=document.getElementById('researchText').value;
+  p.researchNotes=document.getElementById('researchNotes').value;
+ }else if(field==='script'){
+  p.script=document.getElementById('scriptText').value;
+  p.scriptNotes=document.getElementById('scriptNotes').value;
+ }else if(field==='visuals'){
+  p.visuals=document.getElementById('visualText').value;
+ }
+ persist();notify('Berhasil disimpan.');
+}
+function saveEditing(){
+ const p=current();if(!p)return;
+ p.voice=document.getElementById('voiceText').value;
+ p.music=document.getElementById('musicText').value;
+ p.editing=document.getElementById('editText').value;
+ persist();notify('Pengaturan editing disimpan.');
+}
+function makeScenes(){
+ const p=current();if(!p)return;
+ const script=document.getElementById('scriptText').value.trim();
+ if(!script){alert('Masukkan naskah terlebih dahulu.');return;}
+ const parts=script.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ p.scenes=parts.map((text,i)=>({
+  title:'Adegan '+(i+1),narration:text,visual:'',notes:''
+ }));
+ persist();renderScenes();notify('Rencana adegan berhasil dibuat.');
+}
+function renderScenes(){
+ const p=current(),el=document.getElementById('sceneList');
+ el.innerHTML='';
+ if(!p||!p.scenes.length){el.innerHTML='<p>Belum ada rencana adegan.</p>';return;}
+ p.scenes.forEach((s,i)=>{
+  const box=document.createElement('div');box.className='item';
+  const heading=document.createElement('strong');heading.textContent=s.title;
+  const nar=document.createElement('textarea');nar.value=s.narration;nar.placeholder='Narasi adegan';
+  const vis=document.createElement('textarea');vis.value=s.visual||'';vis.placeholder='Deskripsi visual / footage yang dibutuhkan';
+  const notes=document.createElement('input');notes.value=s.notes||'';notes.placeholder='Catatan adegan';
+  nar.onchange=()=>{s.narration=nar.value;persist();};
+  vis.onchange=()=>{s.visual=vis.value;persist();};
+  notes.onchange=()=>{s.notes=notes.value;persist();};
+  box.append(heading,nar,vis,notes);el.append(box);
  });
- localStorage.setItem('docProjects',JSON.stringify(data));
- form.reset();
- render();
- alert('Proyek berhasil dibuat!');
-});
-render();
+}
+function saveScenes(){
+ const p=current();if(!p)return;
+ persist();notify('Rencana adegan disimpan.');
+}
+const qcItems=[
+ 'Riset dan fakta sudah diperiksa',
+ 'Sumber referensi dapat dibuka',
+ 'Naskah sudah diperiksa',
+ 'Kronologi dan nama tokoh sudah benar',
+ 'Visual memiliki sumber dan izin penggunaan yang sesuai',
+ 'Narasi sudah diperiksa',
+ 'Musik dan efek suara sudah diperiksa',
+ 'Subtitle sudah diperiksa',
+ 'Tidak ada kesalahan besar dalam editing',
+ 'Hasil akhir sudah ditonton ulang'
+];
+function renderQC(){
+ const p=current();if(!p)return;
+ const el=document.getElementById('qcList');el.innerHTML='';
+ qcItems.forEach((item,i)=>{
+  const label=document.createElement('label');label.className='check';
+  const input=document.createElement('input');input.type='checkbox';
+  input.checked=p.qc.includes(i);
+  input.onchange=()=>{
+   if(input.checked&&!p.qc.includes(i))p.qc.push(i);
+   if(!input.checked)p.qc=p.qc.filter(x=>x!==i);
+   persist();
+  };
+  const span=document.createElement('span');span.textContent=item;
+  label.append(input,span);el.append(label);
+ });
+}
+function saveQC(){
+ persist();notify('Pemeriksaan QC disimpan.');
+}
+function copyPrompt(type){
+ const p=current();if(!p)return;
+ let prompt='';
+ if(type==='research'){
+  prompt=`Bertindaklah sebagai peneliti dokumenter profesional. Lakukan riset mendalam untuk topik: ${p.title}.
+Kategori: ${p.category}. Target durasi: ${p.duration}.
+Susun laporan dalam bahasa Indonesia dengan:
+1. Ringkasan kasus dan latar belakang.
+2. Kronologi berdasarkan tanggal.
+3. Fakta yang terverifikasi.
+4. Bukti primer dan kesaksian.
+5. Teori utama beserta bukti pendukung dan kelemahannya.
+6. Hal yang belum diketahui.
+7. Daftar sumber dengan tautan langsung.
+Jangan mengarang sumber atau fakta. Bedakan fakta, dugaan, dan interpretasi. Cantumkan ketidakpastian dan tanggal sumber.`;
+ }else{
+  prompt=`Bertindaklah sebagai penulis dokumenter profesional. Buat naskah dokumenter berbahasa Indonesia untuk topik ${p.title}, durasi ${p.duration}, gaya ${p.style}.
+Gunakan laporan riset berikut sebagai dasar. Jangan menambahkan fakta yang tidak didukung sumber. Buat pembuka kuat, alur narasi yang menarik, transisi antarbagian, dan penutup yang berkesan. Tandai bagian yang masih membutuhkan verifikasi.
+LAPORAN RISET:
+${p.research||'[Tempel laporan riset terlebih dahulu]'}`;
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(prompt).then(()=>notify('Prompt berhasil disalin.')).catch(()=>promptFallback(prompt));
+ }else promptFallback(prompt);
+}
+function promptFallback(text){
+ const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();
+ try{document.execCommand('copy');notify('Prompt disalin.');}catch(e){alert('Salin prompt secara manual dari kotak yang muncul.');}
+ t.remove();
+}
+function download(name,content,type){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=name;a.click();
+ URL.revokeObjectURL(url);
+}
+function exportJSON(){
+ const p=current();if(!p)return;
+ download('documentary-'+p.title.replace(/[^a-z0-9]/gi,'-')+'.json',JSON.stringify(p,null,2),'application/json');
+}
+function exportText(){
+ const p=current();if(!p)return;
+ const text=`DOCUMENTARY STUDIO
+${p.title}
+Kategori: ${p.category}
+Durasi: ${p.duration}
+Gaya: ${p.style}
+
+LAPORAN RISET
+${p.research}
+
+CATATAN RISET
+${p.researchNotes}
+
+NASKAH
+${p.script}
+
+CATATAN NASKAH
+${p.scriptNotes}
+
+RENCANA ADEGAN
+${p.scenes.map(s=>s.title+'\n'+s.narration+'\nVisual: '+(s.visual||'')+'\nCatatan: '+(s.notes||'')).join('\n\n')}
+
+KEBUTUHAN VISUAL
+${p.visuals}
+
+VOICE OVER
+${p.voice}
+
+MUSIK
+${p.music}
+
+EDITING
+${p.editing}
+
+QC
+${p.qc.map(i=>qcItems[i]).join('\n')}`;
+ download('documentary-'+p.title.replace(/[^a-z0-9]/gi,'-')+'.txt',text,'text/plain;charset=utf-8');
+}
+renderProjects();
+if(projects.length){currentId=projects[0].id;}
 </script>
 </body>
 </html>
