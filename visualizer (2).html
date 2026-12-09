@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentary Studio — AI Visualizer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e8edf8;font-family:Arial,sans-serif}
+header{padding:18px;background:#111a2d;border-bottom:1px solid #293651}
+main{max-width:980px;margin:auto;padding:15px}h1{font-size:22px;margin:5px 0}h2{font-size:19px}
+p,.muted{color:#9ba8c0;line-height:1.5}small{color:#8291aa}
+.card{background:#151e32;border:1px solid #293651;border-radius:13px;padding:15px;margin:13px 0}
+label{display:block;color:#b8c5da;font-size:13px;margin:10px 0 5px}
+select,input,textarea{width:100%;background:#0d1527;color:white;border:1px solid #34435f;border-radius:8px;padding:11px;font-size:14px;margin:5px 0 10px}
+textarea{min-height:115px;line-height:1.5;resize:vertical}
+button{background:#5578e8;color:white;border:0;border-radius:9px;padding:11px 13px;font-weight:bold;cursor:pointer;margin:4px 4px 4px 0}
+button.secondary{background:#26334c}button.green{background:#19764e}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.scene{border:1px solid #34435f;border-radius:11px;padding:13px;margin:12px 0;background:#101a2d}
+.scenehead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:11px;border-radius:20px;padding:5px 9px;background:#26334c;color:#b9c9ff}
+#notice{color:#75d6a0;font-size:13px;min-height:20px}
+textarea.prompt{min-height:170px}
+@media(max-width:600px){.row>*{flex-basis:100%}button{width:100%;margin:4px 0}}
+</style>
+</head>
+<body>
+<header>
+ <small>DOCUMENTARY STUDIO · MODULE 08</small>
+ <h1>🎞️ AI Visualizer</h1>
+ <p style="margin:5px 0 0">Ruang kerja prompt gambar dan animasi per adegan untuk Google Flow.</p>
+</header>
+<main>
+ <div id="notice"></div>
+ <section class="card">
+  <h2>1. Pilih proyek</h2>
+  <label>Proyek aktif</label><select id="projectSelect"></select>
+  <p class="muted">Visualizer membaca data dari proyek Documentary Studio yang tersimpan di browser ini. Pastikan proyek dan Scene Planner sudah tersimpan.</p>
+ </section>
+ <section class="card">
+  <h2>2. Standar visual proyek</h2>
+  <label>Deskripsi referensi dan konsistensi visual</label>
+  <textarea id="reference" placeholder="Contoh: Pegunungan Ural, Februari 1959; musim dingin ekstrem; tenda ekspedisi era Soviet; palet biru-abu dingin..."></textarea>
+  <label>Aturan visual tambahan (opsional)</label>
+  <textarea id="visualRules" placeholder="Contoh: rekonstruksi harus realistis, hindari gore, jangan tampilkan detail yang tidak didukung bukti..."></textarea>
+  <button onclick="saveProjectSettings()">Simpan standar visual</button>
+ </section>
+ <section class="card">
+  <h2>3. Buat prompt semua adegan</h2>
+  <p class="muted">Prompt dibuat dari narasi dan catatan visual setiap scene. Hasilnya adalah draf terstruktur yang bisa kamu salin ke Flow dan sesuaikan. Tidak memakai API atau kredit.</p>
+  <div class="row">
+   <button onclick="generateAll()">Buat prompt semua scene</button>
+   <button class="secondary" onclick="saveAll()">Simpan semua prompt</button>
+  </div>
+  <div id="sceneList"></div>
+ </section>
+ <section class="card">
+  <h2>Alur penggunaan</h2>
+  <ol class="muted">
+   <li>Buat prompt untuk seluruh scene.</li>
+   <li>Salin prompt gambar satu per satu ke Google Flow.</li>
+   <li>Gunakan gambar referensi yang sama untuk menjaga konsistensi lokasi, karakter, dan properti.</li>
+   <li>Setelah gambar dibuat, isi catatan hasil atau nama file gambar pada scene terkait.</li>
+   <li>Salin prompt animasi untuk tahap image-to-video.</li>
+  </ol>
+  <small>Catatan: halaman ini menyiapkan prompt dan menyimpan progres. Pembuatan gambar tetap dilakukan di Google Flow; halaman ini tidak mengakses atau mengendalikan Flow secara otomatis.</small>
+ </section>
+</main>
+<script>
+const KEY='docProjects';
+let projects=JSON.parse(localStorage.getItem(KEY)||'[]');
+let activeId=localStorage.getItem('docActiveProject')||'';
+let current=null;
+const $=id=>document.getElementById(id);
+function notify(t){$('notice').textContent=t;setTimeout(()=>$('notice').textContent='',3000)}
+function persist(){localStorage.setItem(KEY,JSON.stringify(projects))}
+function init(){
+ const sel=$('projectSelect');sel.innerHTML='';
+ if(!projects.length){sel.innerHTML='<option value="">Belum ada proyek tersimpan</option>';return}
+ projects.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.title||p.topic||'Proyek';sel.append(o)});
+ if(!projects.some(p=>p.id===activeId))activeId=projects[0].id;
+ sel.value=activeId;loadProject();
+ sel.onchange=()=>{activeId=sel.value;loadProject()};
+}
+function loadProject(){
+ current=projects.find(p=>p.id===activeId);
+ if(!current){$('sceneList').innerHTML='<p>Buat proyek dan adegan terlebih dahulu di Documentary Studio.</p>';return}
+ if(!Array.isArray(current.scenes))current.scenes=[];
+ if(!current.visualizer)current.visualizer={reference:'',rules:''};
+ $('reference').value=current.visualizer.reference||'';
+ $('visualRules').value=current.visualizer.rules||'';
+ renderScenes();
+}
+function saveProjectSettings(){
+ if(!current)return;
+ current.visualizer=current.visualizer||{};
+ current.visualizer.reference=$('reference').value;
+ current.visualizer.rules=$('visualRules').value;
+ persist();notify('Standar visual tersimpan.');
+}
+function baseStyle(){
+ return `Photorealistic cinematic historical documentary reconstruction, February 1959 Soviet-era Northern Ural Mountains, authentic late-1950s details, natural human anatomy and realistic clothing, physically plausible environment, restrained investigative documentary mood, cold blue-gray winter color grading, atmospheric overcast light, subtle film grain, high dynamic range, highly detailed realistic textures, widescreen 16:9 composition.`;
+}
+function sceneText(s){
+ return [s.title||'',s.narration||'',s.visual||'',s.notes||''].filter(Boolean).join('\n');
+}
+function imagePrompt(s,i){
+ const context=sceneText(s)||'A cinematic establishing shot relevant to the documentary topic.';
+ const refs=current.visualizer?.reference||'';
+ const rules=current.visualizer?.rules||'';
+ return `Create one photorealistic cinematic documentary still for ${current.title||'this documentary'}, scene ${i+1}: ${s.title||'Untitled scene'}.\n\nSCENE CONTENT:\n${context}\n\nPROJECT VISUAL REFERENCES:\n${refs||'Maintain historical and geographic consistency with the documentary topic.'}\n\nVISUAL STYLE:\n${baseStyle()}\n\nADDITIONAL RULES:\n${rules||'Do not invent specific evidence, documents, people, or events as authentic archival material. If this is a reconstruction, keep it visually plausible and do not add captions or text.'}\n\nCOMPOSITION: clear main subject, strong visual storytelling, believable depth, documentary camera framing, no watermark, no logos, no random text, no collage, no split screen.`;
+}
+function videoPrompt(s,i){
+ const desc=s.visual||s.narration||s.title||'the scene';
+ return `Animate the supplied still image for documentary scene ${i+1} (${s.title||'Untitled scene'}). Preserve the exact identity, clothing, objects, geography, lighting, color grade, and composition of the reference image. Scene context: ${desc}\n\nMOTION: use subtle, physically realistic movement only where appropriate. Add a slow cinematic camera push-in or gentle lateral tracking; natural wind may move loose snow, fabric, hair, or tree branches if visible. Keep buildings, mountains, tent placement, faces, and background geometry stable.\n\nDo not morph, redesign, duplicate, or add objects or people. Do not change the time period, wardrobe, or location. No sudden camera shake, no artificial warping, no text, no transitions. One continuous cinematic documentary shot, restrained motion, realistic atmosphere.`;
+}
+function generateAll(){
+ if(!current)return;
+ current.scenes.forEach((s,i)=>{
+  s.visualizer=s.visualizer||{};
+  s.visualizer.imagePrompt=imagePrompt(s,i);
+  s.visualizer.videoPrompt=videoPrompt(s,i);
+ });
+ persist();renderScenes();notify('Prompt gambar dan animasi dibuat untuk semua scene.');
+}
+function renderScenes(){
+ const el=$('sceneList');el.innerHTML='';
+ if(!current||!current.scenes.length){el.innerHTML='<p>Belum ada scene. Buka Scene Planner, buat adegan dari naskah, lalu simpan.</p>';return}
+ current.scenes.forEach((s,i)=>{
+  s.visualizer=s.visualizer||{};
+  const box=document.createElement('div');box.className='scene';
+  const head=document.createElement('div');head.className='scenehead';
+  const title=document.createElement('strong');title.textContent=(i+1)+'. '+(s.title||'Adegan '+(i+1));
+  const status=document.createElement('span');status.className='pill';status.textContent=s.visualizer.done?'Gambar dibuat':'Belum dibuat';
+  head.append(title,status);box.append(head);
+  const summary=document.createElement('p');summary.className='muted';summary.textContent=(s.narration||s.visual||'Belum ada narasi atau deskripsi visual').slice(0,260);box.append(summary);
+  const imgLabel=document.createElement('label');imgLabel.textContent='Prompt gambar — Google Flow';
+  const img=document.createElement('textarea');img.className='prompt';img.value=s.visualizer.imagePrompt||'';img.placeholder='Tekan Buat prompt semua scene untuk menyusun prompt gambar...';
+  img.onchange=()=>{s.visualizer.imagePrompt=img.value;persist()};
+  const imgBtn=document.createElement('button');imgBtn.textContent='Salin prompt gambar';imgBtn.onclick=()=>copy(img.value);
+  const vidLabel=document.createElement('label');vidLabel.textContent='Prompt animasi — Image-to-video';
+  const vid=document.createElement('textarea');vid.className='prompt';vid.value=s.visualizer.videoPrompt||'';vid.placeholder='Prompt animasi akan muncul di sini...';
+  vid.onchange=()=>{s.visualizer.videoPrompt=vid.value;persist()};
+  const vidBtn=document.createElement('button');vidBtn.className='secondary';vidBtn.textContent='Salin prompt animasi';vidBtn.onclick=()=>copy(vid.value);
+  const noteLabel=document.createElement('label');noteLabel.textContent='Catatan gambar / nama file / referensi Flow';
+  const note=document.createElement('input');note.value=s.visualizer.imageNote||'';note.placeholder='Contoh: dyatlov_scene_01.png atau catatan hasil';
+  note.onchange=()=>{s.visualizer.imageNote=note.value;persist()};
+  const checkLabel=document.createElement('label');checkLabel.style.display='flex';checkLabel.style.alignItems='center';checkLabel.style.gap='8px';
+  const check=document.createElement('input');check.type='checkbox';check.style.width='auto';check.checked=!!s.visualizer.done;
+  check.onchange=()=>{s.visualizer.done=check.checked;persist();status.textContent=check.checked?'Gambar dibuat':'Belum dibuat'};
+  checkLabel.append(check,document.createTextNode('Tandai gambar scene ini sudah dibuat'));
+  box.append(imgLabel,img,imgBtn,vidLabel,vid,vidBtn,noteLabel,note,checkLabel);el.append(box);
+ });
+}
+function copy(t){
+ if(!t){notify('Belum ada prompt. Buat prompt terlebih dahulu.');return}
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>notify('Prompt disalin.')).catch(()=>fallback(t));
+ else fallback(t);
+}
+function fallback(t){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');notify('Prompt disalin.')}catch(e){alert('Pilih dan salin teks prompt secara manual.')}a.remove()}
+function saveAll(){if(!current)return;persist();notify('Semua prompt dan progres tersimpan.')}
+init();
+</script>
+</body>
+</html>
